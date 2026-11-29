@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FilmReco.Api/FilmReco.Api.csproj" />
+    <Project Path="src/FilmReco.Application/FilmReco.Application.csproj" />
+    <Project Path="src/FilmReco.Domain/FilmReco.Domain.csproj" />
+    <Project Path="src/FilmReco.Infrastructure/FilmReco.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FilmReco.Api.Tests/FilmReco.Api.Tests.csproj" />
+    <Project Path="tests/FilmReco.Domain.Tests/FilmReco.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

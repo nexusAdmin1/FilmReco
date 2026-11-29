@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Le domaine n'a AUCUNE dépendance : ni EF Core, ni TMDB, ni Letterboxd. -->
+</Project>

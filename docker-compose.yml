@@ -1,0 +1,25 @@
+# Lancement complet en conteneurs (optionnel ; en dev on utilise plutôt dotnet run + npm run dev).
+#   1. Copier .env.example en .env et y mettre la clé TMDB
+#   2. docker compose up --build
+#   3. Ouvrir http://localhost:8080
+services:
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__FilmReco: "Data Source=/data/filmreco.db"
+      Tmdb__ApiKey: ${TMDB_API_KEY:?Renseignez TMDB_API_KEY dans .env}
+    volumes:
+      - filmreco-data:/data
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  filmreco-data:

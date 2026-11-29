@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*"]
+      tests:
+        patterns: ["xunit*"]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      react:
+        patterns: ["react", "react-dom", "@types/react*", "react-router"]
+      tanstack:
+        patterns: ["@tanstack/*"]
+      tooling:
+        patterns: ["vite", "@vitejs/*", "typescript", "oxlint", "tailwindcss", "@tailwindcss/*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

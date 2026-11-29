@@ -1,0 +1,32 @@
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# --- Données locales (jamais dans le dépôt) ---
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.zip
+letterboxd-*/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# --- Front ---
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+
+# --- Divers ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.log

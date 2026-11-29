@@ -1,0 +1,32 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+[*.{cs,csproj,props,slnx}]
+indent_size = 4
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_sort_system_directives_first = true
+
+# Analyseurs trop stricts pour ce projet
+dotnet_diagnostic.CA1711.severity = none # suffixes « Queue », « Collection »… autorisés
+dotnet_diagnostic.CA1848.severity = none # LoggerMessage obligatoire partout
+dotnet_diagnostic.CA2007.severity = none # ConfigureAwait inutile en ASP.NET Core
+# Documenter seulement certains paramètres d'un record est voulu.
+dotnet_diagnostic.CS1573.severity = none
+
+# Tests : noms de méthodes lisibles avec underscores
+[backend/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA2007.severity = none
+
+# Migrations EF Core : code généré
+[backend/src/FilmReco.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true
