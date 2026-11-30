@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Clapperboard, MonitorPlay, RefreshCw } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Clapperboard, List, MonitorPlay, RefreshCw } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
@@ -12,6 +12,8 @@ import { errorMessage } from '@/lib/api/client'
 import { cn } from '@/lib/utils'
 
 import { useReleases, type ReleaseFilm, type ReleaseKind } from '../api'
+import { dayFormat, localDate, startOfToday } from './dates'
+import { MonthGrid } from './MonthGrid'
 import { ReleaseRow } from './ReleaseRow'
 
 const kinds = [
@@ -19,11 +21,17 @@ const kinds = [
   { id: 'digital', param: 'numerique', label: 'En numérique', icon: MonitorPlay },
 ] as const
 
+type View = 'calendar' | 'list'
+
+const views = [
+  { id: 'calendar', label: 'Calendrier', icon: CalendarDays },
+  { id: 'list', label: 'Liste', icon: List },
+] as const
+
 /** Au moins ce score pour figurer dans « Pour vous ce mois-ci ». */
 const HIGHLIGHT_SCORE = 65
 
 const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 
 function parseMonth(raw: string | null): { year: number; month: number } {
   const now = new Date()
@@ -38,22 +46,12 @@ function parseMonth(raw: string | null): { year: number; month: number } {
 
 const monthParam = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`
 
-/** Une date « 2026-12-05 » lue comme une date locale (pas UTC, sinon le jour peut glisser). */
-const localDate = (iso: string) => {
-  const [y = 1970, m = 1, d = 1] = iso.split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
-
-function startOfToday() {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return today
-}
-
 export function ReleasesPage() {
   const [params, setParams] = useSearchParams()
   const { year, month } = parseMonth(params.get('mois'))
   const kind: ReleaseKind = params.get('type') === 'numerique' ? 'digital' : 'cinema'
+  const view: View = params.get('vue') === 'liste' ? 'list' : 'calendar'
+  const selectedDay = params.get('jour')
   const { data, isPending, isError, error, refetch, isFetching, isPlaceholderData } = useReleases(year, month, kind)
 
   function update(changes: Record<string, string | null>) {
@@ -74,7 +72,7 @@ export function ReleasesPage() {
     const d = new Date(year, month - 1 + delta, 1)
     const now = new Date()
     const isCurrent = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
-    update({ mois: isCurrent ? null : monthParam(d.getFullYear(), d.getMonth() + 1) })
+    update({ mois: isCurrent ? null : monthParam(d.getFullYear(), d.getMonth() + 1), jour: null })
   }
 
   const title = monthFormat.format(new Date(year, month - 1, 1))
@@ -92,29 +90,56 @@ export function ReleasesPage() {
       />
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label="Type de sortie" className="inline-flex rounded-lg border bg-card/60 p-1">
-          {kinds.map((k) => {
-            const active = k.id === kind
-            return (
-              <button
-                key={k.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => update({ type: k.id === 'cinema' ? null : k.param })}
-                className={cn(
-                  'relative flex items-center gap-2 rounded-md px-4 py-1.5 text-sm transition-colors',
-                  active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {active && (
-                  <motion.span layoutId="releases-tab" className="absolute inset-0 rounded-md bg-primary" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
-                )}
-                <k.icon className="relative size-4" aria-hidden />
-                <span className="relative">{k.label}</span>
-              </button>
-            )
-          })}
+        <div className="flex flex-wrap items-center gap-3">
+          <div role="tablist" aria-label="Type de sortie" className="inline-flex rounded-lg border bg-card/60 p-1">
+            {kinds.map((k) => {
+              const active = k.id === kind
+              return (
+                <button
+                  key={k.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => update({ type: k.id === 'cinema' ? null : k.param })}
+                  className={cn(
+                    'relative flex items-center gap-2 rounded-md px-4 py-1.5 text-sm transition-colors',
+                    active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {active && (
+                    <motion.span layoutId="releases-tab" className="absolute inset-0 rounded-md bg-primary" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+                  )}
+                  <k.icon className="relative size-4" aria-hidden />
+                  <span className="relative">{k.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div role="tablist" aria-label="Affichage" className="inline-flex rounded-lg border bg-card/60 p-1">
+            {views.map((v) => {
+              const active = v.id === view
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => update({ vue: v.id === 'calendar' ? null : 'liste' })}
+                  className={cn(
+                    'relative flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors',
+                    active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {active && (
+                    <motion.span layoutId="releases-view" className="absolute inset-0 rounded-md bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />
+                  )}
+                  <v.icon className="relative size-4" aria-hidden />
+                  <span className="relative">{v.label}</span>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <div className="flex items-center gap-1">
@@ -149,6 +174,11 @@ export function ReleasesPage() {
           <Toolbar kind={kind} count={data.films.length} isFetching={isFetching} onRefresh={() => refetch()} />
           {data.films.length === 0 ? (
             <p className="text-muted-foreground">Aucune sortie trouvée pour ce mois-ci.</p>
+          ) : view === 'calendar' ? (
+            <div className="space-y-12">
+              <MonthGrid year={year} month={month} films={data.films} kind={kind} selected={selectedDay} onSelect={(day) => update({ jour: day })} />
+              {!data.profileIsEmpty && <Highlights films={data.films} />}
+            </div>
           ) : (
             <Calendar films={data.films} kind={kind} showHighlights={!data.profileIsEmpty} />
           )}
@@ -161,9 +191,7 @@ export function ReleasesPage() {
 function Toolbar({ kind, count, isFetching, onRefresh }: { kind: ReleaseKind; count: number; isFetching: boolean; onRefresh: () => void }) {
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <p className="text-sm text-muted-foreground">
-        {count} films · déjà vus et écartés exclus · le chiffre est votre affinité (sur 100).
-      </p>
+      <p className="text-sm text-muted-foreground">{count} films · déjà vus et écartés exclus · le chiffre est votre affinité (sur 100).</p>
       <div className="flex items-center gap-2">
         {kind === 'digital' && <PlatformsToggle />}
         <Button variant="ghost" size="sm" onClick={onRefresh} disabled={isFetching}>
@@ -174,11 +202,22 @@ function Toolbar({ kind, count, isFetching, onRefresh }: { kind: ReleaseKind; co
   )
 }
 
-function Calendar({ films, kind, showHighlights }: { films: ReleaseFilm[]; kind: ReleaseKind; showHighlights: boolean }) {
-  const highlights = showHighlights
-    ? [...films].sort((a, b) => b.film.score - a.film.score).filter((f) => f.film.score >= HIGHLIGHT_SCORE).slice(0, 4)
-    : []
+function Highlights({ films }: { films: ReleaseFilm[] }) {
+  const highlights = [...films]
+    .sort((a, b) => b.film.score - a.film.score)
+    .filter((f) => f.film.score >= HIGHLIGHT_SCORE)
+    .slice(0, 4)
+  if (highlights.length === 0) return null
+  return (
+    <section className="space-y-4">
+      <h2 className="font-display text-3xl">Pour vous ce mois-ci</h2>
+      <FilmGrid films={highlights.map((h) => h.film)} />
+    </section>
+  )
+}
 
+/** Vue liste : les sorties jour par jour. */
+function Calendar({ films, kind, showHighlights }: { films: ReleaseFilm[]; kind: ReleaseKind; showHighlights: boolean }) {
   const days = new Map<string, ReleaseFilm[]>()
   for (const release of films) days.set(release.date, [...(days.get(release.date) ?? []), release])
 
@@ -186,12 +225,7 @@ function Calendar({ films, kind, showHighlights }: { films: ReleaseFilm[]; kind:
 
   return (
     <div className="space-y-12">
-      {highlights.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="font-display text-3xl">Pour vous ce mois-ci</h2>
-          <FilmGrid films={highlights.map((h) => h.film)} />
-        </section>
-      )}
+      {showHighlights && <Highlights films={films} />}
 
       <section className="space-y-8" aria-label="Jour par jour">
         {[...days.entries()].map(([date, releases]) => {
