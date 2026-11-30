@@ -19,7 +19,7 @@ public class QuizEndpointsTests : IDisposable
     {
         var questions = await _client.GetFromJsonAsync<List<QuestionDto>>("/api/quiz", Ct);
 
-        Assert.Equal(["mood", "time", "era", "familiarity", "company"], questions!.Select(q => q.Id));
+        Assert.Equal(["mood", "animation", "time", "era", "familiarity", "company"], questions!.Select(q => q.Id));
         Assert.All(questions!, q => Assert.True(q.Options.Count >= 2));
     }
 
@@ -52,8 +52,21 @@ public class QuizEndpointsTests : IDisposable
         Assert.Contains(laugh.Films[0].Genres, g => g == "Comedy" || g == "Animation");
     }
 
+    [Fact]
+    public async Task No_animation_excludes_animated_films()
+    {
+        var withAnimation = await PostAsync(Answers("rire", "libre", "peu-importe", "decouverte", "famille", animation: "oui"));
+        Assert.Contains(withAnimation.Films, f => f.Genres.Contains("Animation"));
+
+        var result = await PostAsync(Answers("rire", "libre", "peu-importe", "decouverte", "famille", animation: "non"));
+
+        Assert.NotEmpty(result.Films);
+        Assert.DoesNotContain(result.Films, f => f.Genres.Contains("Animation"));
+    }
+
     [Theory]
     [InlineData("mood", "danser")]
+    [InlineData("animation", "parfois")]
     [InlineData("pizza", "oui")]
     public async Task Unknown_question_or_option_is_rejected(string question, string option)
     {
@@ -76,8 +89,13 @@ public class QuizEndpointsTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static Dictionary<string, string> Answers(string mood, string time, string era, string familiarity, string company) =>
-        new() { ["mood"] = mood, ["time"] = time, ["era"] = era, ["familiarity"] = familiarity, ["company"] = company };
+    private static Dictionary<string, string> Answers(
+        string mood, string time, string era, string familiarity, string company, string animation = "peu-importe") =>
+        new()
+        {
+            ["mood"] = mood, ["animation"] = animation, ["time"] = time, ["era"] = era,
+            ["familiarity"] = familiarity, ["company"] = company,
+        };
 
     private async Task<ResultDto> PostAsync(Dictionary<string, string> answers)
     {

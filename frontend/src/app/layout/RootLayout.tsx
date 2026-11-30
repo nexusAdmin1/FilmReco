@@ -32,7 +32,11 @@ export function RootLayout() {
             <span className="hidden font-display text-2xl tracking-tight sm:inline">FilmReco</span>
           </Link>
 
-          <nav aria-label="Navigation principale" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+          {/* Pleine hauteur : le soulignement de l'onglet actif reste dans la barre (sinon overflow-x-auto fait apparaître une barre de défilement verticale). */}
+          <nav
+            aria-label="Navigation principale"
+            className="flex min-w-0 flex-1 items-stretch gap-1 self-stretch overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
             {navigation.map(({ to, label, icon: Icon, end, compact }, i) => (
               <NavLink
                 key={to}
@@ -42,7 +46,7 @@ export function RootLayout() {
                 title={compact ? label : undefined}
                 className={({ isActive }) =>
                   cn(
-                    'relative flex items-center gap-2 rounded-md px-3 py-2 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
+                    'relative flex items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground',
                     isActive && 'text-foreground',
                     // Les réglages (plateformes, import) sont poussés à droite.
                     compact && !navigation[i - 1]?.compact && 'ml-auto',
@@ -57,7 +61,7 @@ export function RootLayout() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-indicator"
-                        className="absolute inset-x-2 -bottom-[13px] h-0.5 rounded-full bg-primary"
+                        className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"
                         transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                       />
                     )}

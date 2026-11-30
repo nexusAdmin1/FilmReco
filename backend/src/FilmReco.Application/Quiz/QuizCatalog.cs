@@ -46,8 +46,8 @@ internal static class QuizCatalog
     private static readonly (QuizQuestion Question, IReadOnlyDictionary<string, QuizEffect> Effects)[] Entries =
     [
         Question("mood", "Quelle humeur ce soir ?",
-            ("rire", "Envie de rire", "Comédies, animation, rien de plombant",
-                new QuizEffect { GenreBonus = Bonus((Comedy, 1), (Animation, 0.5), (Horror, -1), (War, -1)) }),
+            ("rire", "Envie de rire", "Comédies, rien de plombant",
+                new QuizEffect { GenreBonus = Bonus((Comedy, 1), (Horror, -1), (War, -1)) }),
             ("frissons", "Des frissons", "Thriller, suspense, un peu de peur",
                 new QuizEffect { GenreBonus = Bonus((Thriller, 1), (Horror, 0.8), (Mystery, 0.8)) }),
             ("emotion", "De l'émotion", "Un drame ou une belle histoire d'amour",
@@ -56,6 +56,13 @@ internal static class QuizCatalog
                 new QuizEffect { GenreBonus = Bonus((ScienceFiction, 1), (Fantasy, 1), (Adventure, 0.8)) }),
             ("reflechir", "Réfléchir", "Documentaire, histoire, sujet de société",
                 new QuizEffect { GenreBonus = Bonus((Documentary, 1), (History, 0.8), (Drama, 0.5)) })),
+
+        Question("animation", "Et l'animation ?",
+            ("oui", "Volontiers", "Un film d'animation me va très bien",
+                new QuizEffect { GenreBonus = Bonus((Animation, 0.5)) }),
+            ("non", "Pas d'animation", "Uniquement des prises de vues réelles",
+                new QuizEffect { ExcludedGenres = [Animation] }),
+            ("peu-importe", "Peu importe", "Animation ou pas, selon mes goûts", new QuizEffect())),
 
         Question("time", "Combien de temps devant vous ?",
             ("court", "Pas trop long", "Moins d'1 h 40", new QuizEffect { MaxRuntime = 100 }),
